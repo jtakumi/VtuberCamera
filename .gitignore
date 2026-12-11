@@ -46,3 +46,11 @@ render.experimental.xml
 
 # Agent workflows
 .agent/
+
+# Secrets and signing files
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
