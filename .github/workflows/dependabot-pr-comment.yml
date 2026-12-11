@@ -5,7 +5,7 @@ on:
 
 jobs:
   comment-on-dependabot-pr:
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -27,16 +27,17 @@ jobs:
           echo "DEPENDENCY_CHANGES<<EOF" >> $GITHUB_OUTPUT
           cat dependency_changes.diff >> $GITHUB_OUTPUT
           echo "EOF" >> $GITHUB_OUTPUT
-          
-          # PRタイトルからグループ情報を取得
-          echo "PR_TITLE=${{ github.event.pull_request.title }}" >> $GITHUB_OUTPUT
 
       - name: 💬 Generate and post comment
         uses: actions/github-script@v8
+        env:
+          # Pass untrusted values through env so they are never parsed as script code.
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          DEPENDENCY_CHANGES: ${{ steps.analyze-deps.outputs.DEPENDENCY_CHANGES }}
         with:
           script: |
-            const prTitle = '${{ steps.analyze-deps.outputs.PR_TITLE }}';
-            const changes = `${{ steps.analyze-deps.outputs.DEPENDENCY_CHANGES }}`;
+            const prTitle = process.env.PR_TITLE || '';
+            const changes = process.env.DEPENDENCY_CHANGES || '';
             
             // PRタイトルからグループを特定
             function identifyGroup(title) {

@@ -1,7 +1,9 @@
 name: Dependency Auto-Merge Gate
 
+# Runs on pull_request (not pull_request_target): Dependabot PRs get the
+# permissions below, and PRs from forks never get a write token.
 on:
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - reopened
@@ -11,7 +13,9 @@ on:
 
 jobs:
   dependency-automerge-gate:
-    if: github.actor == 'dependabot[bot]'
+    # Check the PR author, not github.actor (the actor can be someone else
+    # re-triggering a Dependabot PR).
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
